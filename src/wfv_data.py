@@ -71,5 +71,14 @@ def prepare_wfv_matches(matches):
             "status": match["status"]
         })
 
-    return pd.DataFrame(prepared_matches)
+    prep_matches = pd.DataFrame(prepared_matches)
+    prep_matches["date"] = pd.to_datetime(prep_matches["date"])
+    coord_frame = pd.read_csv('data/wiener_stadtliga_stadiums.csv')
+    prep_matches = prep_matches.drop(columns=["latitude", "longitude"]).merge(
+    coord_frame[["stadium", "latitude", "longitude"]],
+    on="stadium",
+    how="left"
+)
+
+    return prep_matches
 

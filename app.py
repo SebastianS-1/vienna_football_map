@@ -3,6 +3,7 @@ from src.data_processing import (load_matches, get_upcoming_matches,
                                  get_league_matches, 
                                  get_team_matches,
                                  prepare_matches_for_map)
+from src.wfv_data import prepare_wfv_matches, get_all_matches
 import folium
 from streamlit_folium import st_folium
 from datetime import date 
@@ -13,7 +14,13 @@ st.write('Welcome to the Vienna Football Map!')
 
 st.header('Upcoming Football Matches')
 
-matches = load_matches()
+@st.cache_data(ttl=3600)
+def load_wfv_matches():
+    df = get_all_matches()
+    return prepare_wfv_matches(df)
+
+
+matches = load_wfv_matches()
 #League-Filter
 leagues= matches['league'].unique()
 selected_league = st.selectbox(
@@ -66,10 +73,10 @@ if selected_team != "All teams":
         league_matches,
         selected_team
     )
-upcoming_matches = get_upcoming_matches(league_matches,30)
-map_matches = prepare_matches_for_map(upcoming_matches)
+#upcoming_matches = get_upcoming_matches(league_matches,30)
+map_matches = prepare_matches_for_map(league_matches)
 st.dataframe(
-    upcoming_matches,
+    league_matches,
     column_config={
         'date': st.column_config.DateColumn(
             'Date',
